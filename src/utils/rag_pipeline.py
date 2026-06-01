@@ -36,10 +36,10 @@ def query_rag(user_query: str, retriever):
     # 2. Combine the text contents of those chunks into one big context block
     context = "\n\n".join([doc.page_content for doc in retrieved_docs])
     
-    # 3. Create a plain-text prompt instruction
-    prompt = f"""You are an advanced, helpful AI assistant. Answer the user's question 
-using exclusively the provided retrieved context below. If you do not know 
-the answer or if it's not in the context, say honestly that you do not know.
+    # 3. UPDATED: More helpful prompt instructions
+    prompt = f"""You are an advanced, helpful AI assistant. Your task is to analyze the retrieved context and answer the user's question accurately. 
+
+If the user asks for a summary, an overview, or what the document is about, use the context to explain what the file contains. Only state that you don't know if the context is completely irrelevant to the question.
 
 Context:
 {context}
@@ -51,7 +51,6 @@ Answer:"""
     llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.2)
     response = llm.invoke(prompt)
     
-    # Return both the text answer and the original chunks so the UI can show sources
     return {
         "answer": response.content,
         "context": retrieved_docs
